@@ -179,6 +179,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         except ValueError as exc:
             parser.error(str(exc))
         if args.dry_run:
+            prefer_utf8(sys.stdout)
             print(json.dumps(run_input, indent=2, ensure_ascii=False))
             _note(args, f"dry run: nothing was sent; this input would run {args.actor.replace('~', '/')}")
             return EXIT_OK
@@ -254,6 +255,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
 
 def write_rows(items: List[Dict[str, Any]], fmt: str, path: Optional[str]) -> None:
     if not path:
+        prefer_utf8(sys.stdout)
         _write(items, fmt, sys.stdout)
         return
     if fmt == "csv":  # utf-8-sig: Excel then reads accented business names correctly
@@ -262,6 +264,22 @@ def write_rows(items: List[Dict[str, Any]], fmt: str, path: Optional[str]) -> No
     else:
         with open(path, "w", encoding="utf-8") as handle:
             _write(items, fmt, handle)
+
+
+def prefer_utf8(stream: TextIO) -> None:
+    """Switch a real text stream (stdout) to UTF-8 before rows are written to it.
+
+    Business names carry characters such as "–" and accents, and on Windows (Python 3.14 or older) a
+    redirected stdout defaults to a legacy code page such as cp1252: that text would then not be valid
+    UTF-8, and an emoji would crash the command after the run was billed.
+    """
+    reconfigure = getattr(stream, "reconfigure", None)
+    encoding = (getattr(stream, "encoding", None) or "").lower().replace("-", "").replace("_", "")
+    if reconfigure is not None and encoding != "utf8":
+        try:
+            reconfigure(encoding="utf-8")
+        except (ValueError, OSError):  # pragma: no cover - a stream that cannot switch keeps its own
+            pass
 
 
 def _write(items: List[Dict[str, Any]], fmt: str, handle: TextIO) -> None:
