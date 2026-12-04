@@ -277,15 +277,16 @@ class LeadsClient:
             page = payload if payload is not None else []
             if not isinstance(page, list):
                 raise ApifyError("Apify returned an unexpected dataset response (expected a JSON array)")
-            for item in page:
-                yield item
-            total = _int_or_none(headers.get("x-apify-pagination-total"))
-            offset += page_size
             if not page:
                 return
-            if total is not None and offset >= total:
-                return
-            if total is None and len(page) < page_size:
+            for item in page:
+                yield item
+            offset += len(page)  # the Actor pushes no empty rows, so ``clean`` skips none
+            # A full page always asks for the next one: X-Apify-Pagination-Total is the dataset's item
+            # count, which can lag behind rows pushed just before the run ended. A short page ends the
+            # read unless that total says more rows exist.
+            total = _int_or_none(headers.get("x-apify-pagination-total"))
+            if len(page) < page_size and (total is None or offset >= total):
                 return
 
     def get_items(self, dataset_id: str, *, view: Optional[str] = None) -> List[Dict[str, Any]]:

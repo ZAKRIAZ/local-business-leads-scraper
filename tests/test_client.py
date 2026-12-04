@@ -160,6 +160,35 @@ class RunTest(unittest.TestCase):
         self.assertEqual(fake.calls("POST", f"{ACTOR_PATH}/runs"), [])
         self.assertEqual(fake.calls("GET", "/v2/datasets/dsX/items")[0].query["view"], "email_ready")
 
+    def test_a_full_page_reads_on_even_when_the_total_header_lags(self):
+        # The total header is the dataset's item count, which can lag right after the Actor pushes
+        # all its rows at once; stopping at it would silently drop rows the run was billed for.
+        def lagging(request):
+            offset, limit = int(request.query["offset"]), int(request.query["limit"])
+            return 200, ROWS[offset:offset + limit], {"X-Apify-Pagination-Total": "2"}
+
+        with FakeApify() as fake:
+            fake.add("GET", "/v2/datasets/ds1/items", lagging)
+            items = make_client(fake, page_size=2).get_items("ds1")
+        self.assertEqual(items, ROWS)
+        self.assertEqual([p.query["offset"] for p in fake.calls("GET", "/v2/datasets/ds1/items")], ["0", "2", "4"])
+
+    def test_an_exact_multiple_of_the_page_size_ends_on_an_empty_page(self):
+        with FakeApify() as fake:
+            fake.add("GET", "/v2/datasets/ds1/items", dataset_pages(ROWS[:4]))
+            items = make_client(fake, page_size=2).get_items("ds1")
+        self.assertEqual(items, ROWS[:4])
+        self.assertEqual([p.query["offset"] for p in fake.calls("GET", "/v2/datasets/ds1/items")], ["0", "2", "4"])
+
+    def test_a_short_page_reads_on_while_the_total_header_says_more(self):
+        with FakeApify() as fake:
+            fake.add("GET", "/v2/datasets/ds1/items",
+                     (200, ROWS[:1], {"X-Apify-Pagination-Total": "3"}),
+                     (200, ROWS[1:3], {"X-Apify-Pagination-Total": "3"}))
+            items = make_client(fake, page_size=5).get_items("ds1")
+        self.assertEqual(items, ROWS[:3])
+        self.assertEqual([p.query["offset"] for p in fake.calls("GET", "/v2/datasets/ds1/items")], ["0", "1"])
+
     def test_unknown_view_is_rejected_before_any_request(self):
         with FakeApify() as fake:
             with self.assertRaises(ValueError):
