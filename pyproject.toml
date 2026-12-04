@@ -1,0 +1,34 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "local-business-leads-scraper"
+version = "0.1.0"
+description = "Local business leads by category and city (emails, phones, websites, lead scores): a Python client and CLI for the Local Business Leads Actor on Apify."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.9"
+dependencies = []
+keywords = ["local business leads", "business leads scraper", "local business email scraper", "lead generation", "apify"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Operating System :: OS Independent",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+]
+
+[project.urls]
+"Actor on Apify" = "https://apify.com/flash_scraper/local-business-leads"
+Pricing = "https://apify.com/flash_scraper/local-business-leads/pricing"
+
+[project.scripts]
+local-business-leads = "local_business_leads.cli:main"
+
+[tool.setuptools]
+packages = ["local_business_leads"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

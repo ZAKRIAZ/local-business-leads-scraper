@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Secrets: your Apify token belongs in the APIFY_TOKEN environment variable, never in a file here
+.env
+.env.*
+
+# Lead exports you write while trying it out (examples/ is kept)
+/leads*.csv
+/leads*.json
+/leads*.jsonl
+/enriched*.json
+
+# OS / editors
+.DS_Store
+.idea/
+.vscode/

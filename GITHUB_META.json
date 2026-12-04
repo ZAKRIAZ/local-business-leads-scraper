@@ -1,0 +1,15 @@
+{
+  "name": "local-business-leads-scraper",
+  "description": "Local business leads scraper and local business email scraper: MX-checked emails, phones, websites, lead scores by city. Python client + CLI for an Apify Actor.",
+  "homepage": "https://apify.com/flash_scraper/local-business-leads",
+  "topics": [
+    "lead-generation",
+    "local-business-leads",
+    "business-leads",
+    "email-scraper",
+    "web-scraping",
+    "openstreetmap",
+    "apify",
+    "python"
+  ]
+}
