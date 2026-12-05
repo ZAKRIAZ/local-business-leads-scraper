@@ -205,6 +205,11 @@ Yes: `--output leads.csv` in this CLI, `format=csv` on the API as in the curl ex
 **Can I enrich my own list of business websites?**
 Yes. Send `websiteList` (in the CLI, `--website example.com`, repeatable) and map discovery is skipped: each site is crawled, its emails checked and the row scored, and a site with no phone, email or social profile is dropped before billing unless you send `requireAnyContact: false`. Those rows carry `source: "user_supplied"`.
 
+## Guides
+
+- [Local Business Leads with Verified Emails, No Google Maps](https://zakriaz.github.io/flash-scrape-blog/local-business-leads-verified-emails/): local business leads with MX-checked emails from OpenStreetMap and business websites.
+- [Best Lead Scraping APIs on Apify in 2026, Compared](https://zakriaz.github.io/flash-scrape-blog/best-lead-scraping-apis-apify-2026/): a dated comparison of lead scraping APIs on the Apify Store.
+
 ## Data sources and licence
 
 Business listings: © OpenStreetMap contributors, under the [Open Database License (ODbL) 1.0](https://www.openstreetmap.org/copyright). Every map-derived row carries `source` and `attribution`; keep them if you republish the data. Emails, phones in `phones`, social profiles, platform and tech come from each business's own public website, not from OpenStreetMap.
